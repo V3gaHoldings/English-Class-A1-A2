@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 English Quest - Aventura de Inglés</title>
+<style>
+  :root{
+    --p1:#58cc02; --p1d:#46a302; --blue:#1cb0f6; --purple:#ce82ff;
+    --red:#ff4b4b; --yellow:#ffc800; --orange:#ff9600; --pink:#ff86d0;
+    --bg:#f7fbff; --dark:#3c3c3c; --gray:#e5e5e5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;}
+  body{background:var(--bg);color:var(--dark);overflow-x:hidden;}
+  button{cursor:pointer;border:none;font-family:inherit;}
+  .hidden{display:none!important;}
+
+  /* ===== TOP BAR ===== */
+  #topbar{position:sticky;top:0;z-index:100;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06);
+    display:flex;align-items:center;justify-content:space-between;padding:10px 20px;flex-wrap:wrap;gap:10px;}
+  .logo{font-size:1.4rem;font-weight:800;color:var(--p1);display:flex;align-items:center;gap:6px;}
+  .stats{display:flex;gap:16px;align-items:center;}
+  .stat{display:flex;align-items:center;gap:5px;font-weight:700;font-size:1rem;}
+  .stat.streak{color:var(--orange);} .stat.gem{color:var(--blue);}
+  .stat.xp{color:var(--p1);} .stat.heart{color:var(--red);}
+
+  /* ===== AVATAR ===== */
+  .avatar{width:44px;height:44px;border-radius:50%;background:var(--purple);display:flex;
+    align-items:center;justify-content:center;font-size:1.5rem;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);}
+
+  /* ===== LAYOUT ===== */
+  #app{max-width:1100px;margin:0 auto;padding:20px;}
+  .screen{animation:fade .4s;}
+  @keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+  /* ===== DASHBOARD ===== */
+  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:20px 0;}
+  .card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 0 #e0e0e0;text-align:center;}
+  .card .big{font-size:2rem;font-weight:800;}
+  .card .lbl{color:#999;font-size:.85rem;margin-top:4px;}
+  .progress-bar{background:var(--gray);border-radius:20px;height:16px;overflow:hidden;margin-top:8px;}
+  .progress-fill{background:var(--p1);height:100%;border-radius:20px;transition:width .6s;}
+
+  .welcome{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border-radius:24px;
+    padding:24px;display:flex;align-items:center;gap:20px;margin-bottom:20px;box-shadow:0 6px 0 rgba(0,0,0,.1);}
+  .welcome .mascot{font-size:4rem;animation:bounce 2s infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  .welcome h2{font-size:1.6rem;} .welcome p{opacity:.9;margin-top:4px;}
+
+  /* ===== MAP ===== */
+  .map-header{text-align:center;margin:20px 0;}
+  .level-tabs{display:flex;gap:10px;justify-content:center;margin-bottom:20px;}
+  .level-tab{padding:10px 24px;border-radius:30px;background:#fff;font-weight:700;box-shadow:0 3px 0 #ddd;color:#999;}
+  .level-tab.active{background:var(--p1);color:#fff;box-shadow:0 3px 0 var(--p1d);}
+  .island-path{display:flex;flex-direction:column;align-items:center;gap:0;position:relative;}
+  .island{position:relative;margin:8px 0;}
+  .node{width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:2.2rem;box-shadow:0 6px 0 rgba(0,0,0,.15);transition:transform .2s;position:relative;background:var(--p1);}
+  .node:hover{transform:scale(1.08);} .node.locked{background:#b7b7b7;box-shadow:0 6px 0 #999;cursor:not-allowed;}
+  .node.done{background:var(--yellow);box-shadow:0 6px 0 #d4a600;}
+  .node .lock{position:absolute;font-size:1.5rem;}
+  .island-title{background:#fff;padding:6px 14px;border-radius:16px;font-weight:700;margin-top:8px;
+    box-shadow:0 3px 0 #ddd;text-align:center;max-width:180px;font-size:.85rem;}
+  .connector{width:6px;height:30px;background:#d0d0d0;border-radius:6px;}
+  .stars-mini{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:.9rem;white-space:nowrap;}
+  .island:nth-child(even) .node-wrap{margin-left:120px;}
+  .island:nth-child(3n) .node-wrap{margin-right:120px;margin-left:0;}
+  .node-wrap{display:flex;flex-direction:column;align-items:center;}
+
+  /* ===== BUTTONS ===== */
+  .btn{background:var(--p1);color:#fff;padding:14px 28px;border-radius:16px;font-weight:800;
+    font-size:1rem;box-shadow:0 4px 0 var(--p1d);text-transform:uppercase;letter-spacing:.5px;transition:.1s;}
+  .btn:active{transform:translateY(4px);box-shadow:none;}
+  .btn.blue{background:var(--blue);box-shadow:0 4px 0 #1587c4;}
+  .btn.gray{background:#e5e5e5;color:#777;box-shadow:0 4px 0 #ccc;}
+  .btn.big{width:100%;padding:18px;font-size:1.1rem;}
+  .back-btn{background:#fff;box-shadow:0 3px 0 #ddd;color:#777;padding:8px 16px;border-radius:12px;font-weight:700;margin-bottom:16px;}
+
+  /* ===== LESSON INTRO ===== */
+  .intro-hero{background:linear-gradient(135deg,var(--yellow),var(--orange));border-radius:24px;padding:30px;
+    text-align:center;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.1);margin-bottom:20px;}
+  .intro-hero .emoji{font-size:5rem;animation:bounce 2s infinite;}
+  .intro-hero h1{font-size:2rem;margin:10px 0;}
+  .objectives{background:#fff;border-radius:20px;padding:20px;margin-bottom:20px;box-shadow:0 4px 0 #eee;}
+  .objectives h3{color:var(--purple);margin-bottom:12px;}
+  .objectives li{list-style:none;padding:8px 0;display:flex;gap:10px;align-items:center;}
+
+  /* ===== VOCAB ===== */
+  .vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+  .vcard{background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 0 #eee;text-align:center;transition:.2s;border:3px solid transparent;}
+  .vcard:hover{border-color:var(--blue);transform:translateY(-4px);}
+  .vcard .vemoji{font-size:3rem;}
+  .vcard .vword{font-size:1.3rem;font-weight:800;color:var(--dark);margin-top:6px;}
+  .vcard .vpho{color:var(--purple);font-style:italic;font-size:.9rem;}
+  .vcard .ves{color:#999;margin:4px 0;}
+  .vcard .vex{font-size:.8rem;color:#777;font-style:italic;background:#f5f5f5;padding:6px;border-radius:10px;margin-top:6px;}
+  .vbtns{display:flex;gap:8px;justify-content:center;margin-top:10px;}
+  .vbtn{background:var(--blue);color:#fff;width:40px;height:40px;border-radius:50%;font-size:1.1rem;box-shadow:0 3px 0 #1587c4;}
+  .vbtn.rep{background:var(--purple);box-shadow:0 3px 0 #a860d0;}
+
+  /* ===== ACTIVITIES MENU ===== */
+  .act-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
+  .act-card{background:#fff;border-radius:18px;padding:20px;text-align:center;box-shadow:0 4px 0 #eee;transition:.2s;}
+  .act-card:hover{transform:translateY(-4px);box-shadow:0 6px 0 #ddd;}
+  .act-card .ai{font-size:2.5rem;} .act-card .an{font-weight:700;margin-top:8px;font-size:.9rem;}
+
+  /* ===== EXERCISE ===== */
+  .ex-box{background:#fff;border-radius:24px;padding:30px;box-shadow:0 6px 0 #eee;max-width:600px;margin:0 auto;text-align:center;}
+  .ex-q{font-size:1.4rem;font-weight:800;margin-bottom:20px;}
+  .ex-opts{display:grid;gap:12px;}
+  .opt{background:#fff;border:3px solid var(--gray);border-radius:16px;padding:16px;font-size:1.1rem;font-weight:600;transition:.15s;}
+  .opt:hover{border-color:var(--blue);}
+  .opt.correct{border-color:var(--p1);background:#e8ffd9;} .opt.wrong{border-color:var(--red);background:#ffe0e0;}
+  .drop-zone{min-height:70px;border:3px dashed var(--blue);border-radius:16px;display:flex;flex-wrap:wrap;
+    gap:8px;padding:10px;justify-content:center;align-items:center;margin:16px 0;background:#f0f9ff;}
+  .drag-item,.chip{background:var(--purple);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;
+    cursor:grab;box-shadow:0 3px 0 #a860d0;user-select:none;}
+  .chip{background:var(--blue);box-shadow:0 3px 0 #1587c4;}
+  .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:400px;margin:0 auto;}
+  .mcard{aspect-ratio:1;background:var(--blue);border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:1.8rem;cursor:pointer;box-shadow:0 4px 0 #1587c4;transition:.2s;}
+  .mcard.flipped{background:#fff;border:3px solid var(--purple);} .mcard.matched{background:#e8ffd9;box-shadow:0 4px 0 #a8e080;}
+  .feedback{margin-top:16px;font-weight:800;font-size:1.2rem;min-height:30px;}
+
+  /* ===== MODAL ===== */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:200;animation:fade .3s;}
+  .modal{background:#fff;border-radius:24px;padding:36px;text-align:center;max-width:400px;width:90%;box-shadow:0 10px 40px rgba(0,0,0,.3);}
+  .modal .mbig{font-size:4rem;animation:bounce 1s infinite;}
+  .modal h2{margin:12px 0;color:var(--p1);}
+  .modal .rewards{display:flex;justify-content:center;gap:20px;margin:16px 0;font-weight:800;font-size:1.2rem;}
+
+  /* confetti */
+  .confetti{position:fixed;width:12px;height:12px;top:-20px;z-index:300;pointer-events:none;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:0;}}
+
+  /* nav bottom */
+  #bottomnav{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.08);
+    display:flex;justify-content:space-around;padding:10px;z-index:90;}
+  .navb{background:none;font-size:1.6rem;padding:6px 16px;border-radius:14px;opacity:.5;}
+  .navb.active{opacity:1;background:#eaf7ff;}
+
+  #app{padding-bottom:80px;}
+  .section-title{font-size:1.5rem;font-weight:800;margin:20px 0 12px;color:var(--dark);}
+
+  /* achievements */
+  .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;}
+  .badge{background:#fff;border-radius:18px;padding:16px;text-align:center;box-shadow:0 4px 0 #eee;}
+  .badge.locked{opacity:.4;filter:grayscale(1);}
+  .badge .bi{font-size:2.5rem;} .badge .bn{font-weight:700;font-size:.8rem;margin-top:6px;}
+
+  @media(max-width:600px){
+    .island:nth-child(even) .node-wrap,.island:nth-child(3n) .node-wrap{margin:0;}
+    .welcome{flex-direction:column;text-align:center;}
+    .memory-grid{grid-template-columns:repeat(4,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="logo">🚀 English Quest</div>
+  <div class="stats">
+    <div class="stat streak">🔥 <span id="s-streak">0</span></div>
+    <div class="stat gem">💎 <span id="s-gems">0</span></div>
+    <div class="stat xp">⭐ <span id="s-xp">0</span></div>
+    <div class="stat heart">❤️ <span id="s-hearts">5</span></div>
+    <div class="avatar" id="s-avatar">🦸</div>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<div id="bottomnav">
+  <button class="navb active" data-nav="dash">🏠</button>
+  <button class="navb" data-nav="map">🗺️</button>
+  <button class="navb" data-nav="achievements">🏆</button>
+  <button class="navb" data-nav="profile">👤</button>
+</div>
+
+<script>
+/* ============================================================
+   ENGLISH QUEST - Plataforma educativa (todo en un archivo)
+   ============================================================ */
+
+// ---------- ESTADO GLOBAL ----------
+const state = {
+  name:"Explorador", avatar:"🦸",
+  xp:0, gems:0, streak:1, hearts:5, level:1,
+  completed:{},   // {lessonId: stars}
+  badges:{},      // {badgeId:true}
+  errors:{},      // {word:count}  para IA adaptativa
+  currentLesson:null
+};
+
+// cargar / guardar
+function load(){const d=localStorage.getItem("eq_state");if(d)Object.assign(state,JSON.parse(d));}
+function save(){localStorage.setItem("eq_state",JSON.stringify(state));updateTop();}
+load();
+
+// ---------- PERSONAJES ----------
+const CHARS={
+  owl:{emoji:"🦉",name:"Profesor Owlbert",role:"Explica reglas"},
+  robot:{emoji:"🤖",name:"Beep",role:"Corrige pronunciación"},
+  dog:{emoji:"🐶",name:"Guru",role:"Te motiva"},
+  nina:{emoji:"👧",name:"Nina"}, juan:{emoji:"👦",name:"Juan"}
+};
+
+// ============================================================
+//  CURRÍCULO COMPLETO (A1 + A2) — basado en tu libro
+// ============================================================
+const CURRICULUM = {
+  A1:[
+    {id:"a1_1",title:"Saludos y Presentaciones",emoji:"👋",color:"var(--blue)",
+     obj:["Saludar y despedirse","Presentarte","Preguntar el nombre","Nacionalidades y países"],
+     vocab:[
+       {w:"Hello",es:"Hola",pho:"/həˈloʊ/",ex:"Hello, my name is Nina.",img:"👋"},
+       {w:"Goodbye",es:"Adiós",pho:"/ɡʊdˈbaɪ/",ex:"Goodbye, see you tomorrow!",img:"👋"},
+       {w:"My name is",es:"Mi nombre es",pho:"/maɪ neɪm ɪz/",ex:"My name is Juan.",img:"🪪"},
+       {w:"Country",es:"País",pho:"/ˈkʌntri/",ex:"My country is Mexico.",img:"🌍"},
+       {w:"Nationality",es:"Nacionalidad",pho:"/ˌnæʃəˈnæləti/",ex:"My nationality is Mexican.",img:"🎌"},
+       {w:"Nice to meet you",es:"Mucho gusto",pho:"/naɪs tu miːt ju/",ex:"Nice to meet you, Alex!",img:"🤝"}
+     ]},
+    {id:"a1_2",title:"Información Personal",emoji:"🪪",color:"var(--purple)",
+     obj:["Decir tu edad","Dar dirección y teléfono","Ocupaciones"],
+     vocab:[
+       {w:"Age",es:"Edad",pho:"/eɪdʒ/",ex:"My age is ten.",img:"🎂"},
+       {w:"Address",es:"Dirección",pho:"/əˈdrɛs/",ex:"My address is Main Street.",img:"🏠"},
+       {w:"Phone number",es:"Número de teléfono",pho:"/foʊn ˈnʌmbər/",ex:"My phone number is 555.",img:"📱"},
+       {w:"Email",es:"Correo",pho:"/ˈiːmeɪl/",ex:"My email is nina@mail.com.",img:"📧"},
+       {w:"Teacher",es:"Maestro/a",pho:"/ˈtiːtʃər/",ex:"She is a teacher.",img:"👩‍🏫"},
+       {w:"Doctor",es:"Doctor/a",pho:"/ˈdɒktər/",ex:"He is a doctor.",img:"👨‍⚕️"}
+     ]},
+    {id:"a1_3",title:"El verbo To Be",emoji:"🔤",color:"var(--p1)",
+     obj:["Usar am/is/are","Negativo y preguntas","Respuestas cortas"],
+     vocab:[
+       {w:"I am",es:"Yo soy/estoy",pho:"/aɪ æm/",ex:"I am happy.",img:"😊"},
+       {w:"You are",es:"Tú eres/estás",pho:"/ju ɑːr/",ex:"You are my friend.",img:"👫"},
+       {w:"He is",es:"Él es/está",pho:"/hi ɪz/",ex:"He is tall.",img:"🧍"},
+       {w:"She is",es:"Ella es/está",pho:"/ʃi ɪz/",ex:"She is kind.",img:"🧍‍♀️"},
+       {w:"It is",es:"Ello es/está",pho:"/ɪt ɪz/",ex:"It is a cat.",img:"🐱"},
+       {w:"They are",es:"Ellos son/están",pho:"/ðeɪ ɑːr/",ex:"They are students.",img:"👥"}
+     ]},
+    {id:"a1_4",title:"La Familia",emoji:"👨‍👩‍👧‍👦",color:"var(--pink)",
+     obj:["Miembros de la familia","Padres y hermanos","Abuelos"],
+     vocab:[
+       {w:"Mother",es:"Madre",pho:"/ˈmʌðər/",ex:"My mother is kind.",img:"👩"},
+       {w:"Father",es:"Padre",pho:"/ˈfɑːðər/",ex:"My father is tall.",img:"👨"},
+       {w:"Sister",es:"Hermana",pho:"/ˈsɪstər/",ex:"My sister is young.",img:"👧"},
+       {w:"Brother",es:"Hermano",pho:"/ˈbrʌðər/",ex:"My brother plays soccer.",img:"👦"},
+       {w:"Grandmother",es:"Abuela",pho:"/ˈɡrænmʌðər/",ex:"My grandmother cooks well.",img:"👵"},
+       {w:"Grandfather",es:"Abuelo",pho:"/ˈɡrænfɑːðər/",ex:"My grandfather is wise.",img:"👴"}
+     ]},
+    {id:"a1_5",title:"Números 0-100",emoji:"🔢",color:"var(--orange)",
+     obj:["Contar 0-100","Números ordinales","Fechas y años"],
+     vocab:[
+       {w:"One",es:"Uno",pho:"/wʌn/",ex:"I have one dog.",img:"1️⃣"},
+       {w:"Two",es:"Dos",pho:"/tuː/",ex:"Two cats.",img:"2️⃣"},
+       {w:"Ten",es:"Diez",pho:"/tɛn/",ex:"I am ten years old.",img:"🔟"},
+       {w:"Twenty",es:"Veinte",pho:"/ˈtwɛnti/",ex:"Twenty books.",img:"🔢"},
+       {w:"First",es:"Primero",pho:"/fɜːrst/",ex:"The first day.",img:"🥇"},
+       {w:"Hundred",es:"Cien",pho:"/ˈhʌndrəd/",ex:"One hundred stars.",img:"💯"}
+     ]},
+    {id:"a1_6",title:"Colores",emoji:"🎨",color:"var(--red)",
+     obj:["Colores básicos","Describir objetos"],
+     vocab:[
+       {w:"Red",es:"Rojo",pho:"/rɛd/",ex:"The apple is red.",img:"🔴"},
+       {w:"Blue",es:"Azul",pho:"/bluː/",ex:"The sky is blue.",img:"🔵"},
+       {w:"Green",es:"Verde",pho:"/ɡriːn/",ex:"The grass is green.",img:"🟢"},
+       {w:"Yellow",es:"Amarillo",pho:"/ˈjɛloʊ/",ex:"The sun is yellow.",img:"🟡"},
+       {w:"Black",es:"Negro",pho:"/blæk/",ex:"The cat is black.",img:"⚫"},
+       {w:"White",es:"Blanco",pho:"/waɪt/",ex:"The snow is white.",img:"⚪"}
+     ]},
+    {id:"a1_7",title:"La Escuela",emoji:"🏫",color:"var(--blue)",
+     obj:["Objetos escolares","Vocabulario del salón"],
+     vocab:[
+       {w:"Book",es:"Libro",pho:"/bʊk/",ex:"I read a book.",img:"📚"},
+       {w:"Pencil",es:"Lápiz",pho:"/ˈpɛnsəl/",ex:"This is my pencil.",img:"✏️"},
+       {w:"Pen",es:"Pluma",pho:"/pɛn/",ex:"The pen is blue.",img:"🖊️"},
+       {w:"Eraser",es:"Borrador",pho:"/ɪˈreɪsər/",ex:"I need an eraser.",img:"🧽"},
+       {w:"Notebook",es:"Cuaderno",pho:"/ˈnoʊtbʊk/",ex:"My notebook is red.",img:"📓"},
+       {w:"Backpack",es:"Mochila",pho:"/ˈbækpæk/",ex:"My backpack is heavy.",img:"🎒"}
+     ]},
+    {id:"a1_8",title:"La Casa",emoji:"🏠",color:"var(--purple)",
+     obj:["Cuartos","Muebles","Objetos del hogar"],
+     vocab:[
+       {w:"Kitchen",es:"Cocina",pho:"/ˈkɪtʃən/",ex:"I cook in the kitchen.",img:"🍳"},
+       {w:"Bedroom",es:"Recámara",pho:"/ˈbɛdruːm/",ex:"I sleep in my bedroom.",img:"🛏️"},
+       {w:"Bathroom",es:"Baño",pho:"/ˈbæθruːm/",ex:"The bathroom is clean.",img:"🛁"},
+       {w:"Table",es:"Mesa",pho:"/ˈteɪbəl/",ex:"The table is big.",img:"🪑"},
+       {w:"Chair",es:"Silla",pho:"/tʃɛr/",ex:"Sit on the chair.",img:"🪑"},
+       {w:"Sofa",es:"Sofá",pho:"/ˈsoʊfə/",ex:"The sofa is soft.",img:"🛋️"}
+     ]},
+    {id:"a1_9",title:"Comida y Bebidas",emoji:"🍎",color:"var(--p1)",
+     obj:["Frutas y verduras","Comidas","Bebidas","Restaurante"],
+     vocab:[
+       {w:"Apple",es:"Manzana",pho:"/ˈæpəl/",ex:"I eat an apple.",img:"🍎"},
+       {w:"Banana",es:"Plátano",pho:"/bəˈnænə/",ex:"The banana is yellow.",img:"🍌"},
+       {w:"Bread",es:"Pan",pho:"/brɛd/",ex:"I like bread.",img:"🍞"},
+       {w:"Milk",es:"Leche",pho:"/mɪlk/",ex:"I drink milk.",img:"🥛"},
+       {w:"Water",es:"Agua",pho:"/ˈwɔːtər/",ex:"Water is healthy.",img:"💧"},
+       {w:"Rice",es:"Arroz",pho:"/raɪs/",ex:"I eat rice.",img:"🍚"}
+     ]},
+    {id:"a1_10",title:"Gustos y Preferencias",emoji:"❤️",color:"var(--pink)",
+     obj:["Like, love, hate","Cosas favoritas"],
+     vocab:[
+       {w:"Like",es:"Gustar",pho:"/laɪk/",ex:"I like pizza.",img:"👍"},
+       {w:"Love",es:"Amar",pho:"/lʌv/",ex:"I love music.",img:"❤️"},
+       {w:"Hate",es:"Odiar",pho:"/heɪt/",ex:"I hate spiders.",img:"👎"},
+       {w:"Favorite",es:"Favorito",pho:"/ˈfeɪvərɪt/",ex:"My favorite color is blue.",img:"⭐"},
+       {w:"Enjoy",es:"Disfrutar",pho:"/ɪnˈdʒɔɪ/",ex:"I enjoy reading.",img:"😄"},
+       {w:"Prefer",es:"Preferir",pho:"/prɪˈfɜːr/",ex:"I prefer tea.",img:"🤔"}
+     ]},
+    {id:"a1_11",title:"Rutinas Diarias",emoji:"⏰",color:"var(--orange)",
+     obj:["Actividades del día","Present Simple"],
+     vocab:[
+       {w:"Wake up",es:"Despertar",pho:"/weɪk ʌp/",ex:"I wake up at seven.",img:"⏰"},
+       {w:"Breakfast",es:"Desayuno",pho:"/ˈbrɛkfəst/",ex:"I have breakfast.",img:"🥣"},
+       {w:"Go to school",es:"Ir a la escuela",pho:"/ɡoʊ tu skuːl/",ex:"I go to school by bus.",img:"🏫"},
+       {w:"Lunch",es:"Almuerzo",pho:"/lʌntʃ/",ex:"I eat lunch at noon.",img:"🍽️"},
+       {w:"Homework",es:"Tarea",pho:"/ˈhoʊmwɜːrk/",ex:"I do my homework.",img:"📝"},
+       {w:"Go to bed",es:"Ir a dormir",pho:"/ɡoʊ tu bɛd/",ex:"I go to bed at nine.",img:"🛏️"}
+     ]},
+    {id:"a1_12",title:"La Hora y el Clima",emoji:"🌤️",color:"var(--blue)",
+     obj:["Decir la hora","Días y meses","Clima"],
+     vocab:[
+       {w:"Sunny",es:"Soleado",pho:"/ˈsʌni/",ex:"It is sunny today.",img:"☀️"},
+       {w:"Rainy",es:"Lluvioso",pho:"/ˈreɪni/",ex:"It is rainy.",img:"🌧️"},
+       {w:"Cloudy",es:"Nublado",pho:"/ˈklaʊdi/",ex:"It is cloudy.",img:"☁️"},
+       {w:"Windy",es:"Ventoso",pho:"/ˈwɪndi/",ex:"It is windy.",img:"💨"},
+       {w:"Monday",es:"Lunes",pho:"/ˈmʌndeɪ/",ex:"Monday is busy.",img:"📅"},
+       {w:"Clock",es:"Reloj",pho:"/klɒk/",ex:"Look at the clock.",img:"🕐"}
+     ]},
+    {id:"a1_13",title:"Cuerpo y Ropa",emoji:"👕",color:"var(--purple)",
+     obj:["Partes del cuerpo","Ropa y accesorios"],
+     vocab:[
+       {w:"Head",es:"Cabeza",pho:"/hɛd/",ex:"Touch your head.",img:"🗣️"},
+       {w:"Hand",es:"Mano",pho:"/hænd/",ex:"Raise your hand.",img:"✋"},
+       {w:"Eye",es:"Ojo",pho:"/aɪ/",ex:"My eyes are brown.",img:"👁️"},
+       {w:"Shirt",es:"Camisa",pho:"/ʃɜːrt/",ex:"My shirt is white.",img:"👕"},
+       {w:"Shoes",es:"Zapatos",pho:"/ʃuːz/",ex:"My shoes are new.",img:"👟"},
+       {w:"Hat",es:"Sombrero",pho:"/hæt/",ex:"I wear a hat.",img:"🎩"}
+     ]},
+    {id:"a1_14",title:"Animales",emoji:"🐶",color:"var(--p1)",
+     obj:["Mascotas","Animales de granja y salvajes"],
+     vocab:[
+       {w:"Dog",es:"Perro",pho:"/dɒɡ/",ex:"The dog is friendly.",img:"🐶"},
+       {w:"Cat",es:"Gato",pho:"/kæt/",ex:"The cat is sleeping.",img:"🐱"},
+       {w:"Cow",es:"Vaca",pho:"/kaʊ/",ex:"The cow eats grass.",img:"🐮"},
+       {w:"Lion",es:"León",pho:"/ˈlaɪən/",ex:"The lion is strong.",img:"🦁"},
+       {w:"Elephant",es:"Elefante",pho:"/ˈɛlɪfənt/",ex:"The elephant is big.",img:"🐘"},
+       {w:"Bird",es:"Pájaro",pho:"/bɜːrd/",ex:"The bird can fly.",img:"🐦"}
+     ]},
+    {id:"a1_15",title:"Ciudad y Transporte",emoji:"🚌",color:"var(--orange)",
+     obj:["Lugares de la ciudad","Medios de transporte"],
+     vocab:[
+       {w:"Hospital",es:"Hospital",pho:"/ˈhɒspɪtəl/",ex:"The hospital is big.",img:"🏥"},
+       {w:"Park",es:"Parque",pho:"/pɑːrk/",ex:"We play in the park.",img:"🏞️"},
+       {w:"Supermarket",es:"Supermercado",pho:"/ˈsuːpərmɑːrkɪt/",ex:"Buy food at the supermarket.",img:"🛒"},
+       {w:"Car",es:"Coche",pho:"/kɑːr/",ex:"The car is fast.",img:"🚗"},
+       {w:"Bus",es:"Autobús",pho:"/bʌs/",ex:"I take the bus.",img:"🚌"},
+       {w:"Bicycle",es:"Bicicleta",pho:"/ˈbaɪsɪkəl/",ex:"I ride my bicycle.",img:"🚲"}
+     ]}
+  ],
+  A2:[
+    {id:"a2_1",title:"Experiencias Personales",emoji:"📸",color:"var(--purple)",
+     obj:["Hablar de la niñez","Eventos de la vida","Recuerdos (Past Simple)"],
+     vocab:[
+       {w:"Childhood",es:"Niñez",pho:"/ˈtʃaɪldhʊd/",ex:"My childhood was happy.",img:"🧒"},
+       {w:"Memory",es:"Recuerdo",pho:"/ˈmɛməri/",ex:"I have a good memory.",img:"💭"},
+       {w:"Yesterday",es:"Ayer",pho:"/ˈjɛstərdeɪ/",ex:"Yesterday I played.",img:"📆"},
+       {w:"Was born",es:"Nació",pho:"/wɒz bɔːrn/",ex:"I was born in 2014.",img:"👶"},
+       {w:"Remember",es:"Recordar",pho:"/rɪˈmɛmbər/",ex:"I remember my first school.",img:"🧠"},
+       {w:"Grew up",es:"Crecí",pho:"/ɡruː ʌp/",ex:"I grew up in a town.",img:"🌱"}
+     ]},
+    {id:"a2_2",title:"Viajes",emoji:"✈️",color:"var(--blue)",
+     obj:["Reservar hoteles","Transporte y direcciones","Aeropuertos"],
+     vocab:[
+       {w:"Hotel",es:"Hotel",pho:"/hoʊˈtɛl/",ex:"The hotel is nice.",img:"🏨"},
+       {w:"Airport",es:"Aeropuerto",pho:"/ˈɛərpɔːrt/",ex:"We are at the airport.",img:"🛫"},
+       {w:"Ticket",es:"Boleto",pho:"/ˈtɪkɪt/",ex:"I have my ticket.",img:"🎫"},
+       {w:"Luggage",es:"Equipaje",pho:"/ˈlʌɡɪdʒ/",ex:"My luggage is heavy.",img:"🧳"},
+       {w:"Directions",es:"Direcciones",pho:"/dəˈrɛkʃənz/",ex:"Give me directions.",img:"🧭"},
+       {w:"Passport",es:"Pasaporte",pho:"/ˈpæspɔːrt/",ex:"Show your passport.",img:"🛂"}
+     ]},
+    {id:"a2_3",title:"Compras",emoji:"🛍️",color:"var(--pink)",
+     obj:["Comprar ropa","Precios y tallas","Hacer compras"],
+     vocab:[
+       {w:"Price",es:"Precio",pho:"/praɪs/",ex:"What is the price?",img:"💲"},
+       {w:"Size",es:"Talla",pho:"/saɪz/",ex:"What size is it?",img:"📏"},
+       {w:"Cheap",es:"Barato",pho:"/tʃiːp/",ex:"This is cheap.",img:"🪙"},
+       {w:"Expensive",es:"Caro",pho:"/ɪkˈspɛnsɪv/",ex:"That is expensive.",img:"💰"},
+       {w:"Buy",es:"Comprar",pho:"/baɪ/",ex:"I want to buy shoes.",img:"🛒"},
+       {w:"Money",es:"Dinero",pho:"/ˈmʌni/",ex:"I have money.",img:"💵"}
+     ]},
+    {id:"a2_4",title:"Tecnología",emoji:"💻",color:"var(--p1)",
+     obj:["Computadoras","Internet","Redes sociales","Dispositivos"],
+     vocab:[
+       {w:"Computer",es:"Computadora",pho:"/kəmˈpjuːtər/",ex:"I use a computer.",img:"💻"},
+       {w:"Internet",es:"Internet",pho:"/ˈɪntərnɛt/",ex:"The internet is fast.",img:"🌐"},
+       {w:"Phone",es:"Teléfono",pho:"/foʊn/",ex:"My phone is new.",img:"📱"},
+       {w:"App",es:"Aplicación",pho:"/æp/",ex:"I like this app.",img:"📲"},
+       {w:"Screen",es:"Pantalla",pho:"/skriːn/",ex:"The screen is big.",img:"🖥️"},
+       {w:"Download",es:"Descargar",pho:"/ˈdaʊnloʊd/",ex:"Download the game.",img:"⬇️"}
+     ]},
+    {id:"a2_5",title:"Salud",emoji:"🩺",color:"var(--red)",
+     obj:["Enfermedades y síntomas","Ir al doctor","Hábitos saludables"],
+     vocab:[
+       {w:"Sick",es:"Enfermo",pho:"/sɪk/",ex:"I feel sick.",img:"🤒"},
+       {w:"Headache",es:"Dolor de cabeza",pho:"/ˈhɛdeɪk/",ex:"I have a headache.",img:"🤕"},
+       {w:"Medicine",es:"Medicina",pho:"/ˈmɛdəsən/",ex:"Take your medicine.",img:"💊"},
+       {w:"Doctor",es:"Doctor",pho:"/ˈdɒktər/",ex:"Go to the doctor.",img:"👨‍⚕️"},
+       {w:"Healthy",es:"Saludable",pho:"/ˈhɛlθi/",ex:"Eat healthy food.",img:"🥗"},
+       {w:"Fever",es:"Fiebre",pho:"/ˈfiːvər/",ex:"He has a fever.",img:"🌡️"}
+     ]},
+    {id:"a2_6",title:"Trabajo y Hobbies",emoji:"⚽",color:"var(--orange)",
+     obj:["Profesiones","Deportes, música","Entretenimiento"],
+     vocab:[
+       {w:"Job",es:"Trabajo",pho:"/dʒɒb/",ex:"I like my job.",img:"💼"},
+       {w:"Soccer",es:"Fútbol",pho:"/ˈsɒkər/",ex:"I play soccer.",img:"⚽"},
+       {w:"Music",es:"Música",pho:"/ˈmjuːzɪk/",ex:"I love music.",img:"🎵"},
+       {w:"Reading",es:"Lectura",pho:"/ˈriːdɪŋ/",ex:"Reading is fun.",img:"📖"},
+       {w:"Dance",es:"Bailar",pho:"/dæns/",ex:"I like to dance.",img:"💃"},
+       {w:"Painting",es:"Pintura",pho:"/ˈpeɪntɪŋ/",ex:"Painting is relaxing.",img:"🎨"}
+     ]},
+    {id:"a2_7",title:"Celebraciones",emoji:"🎉",color:"var(--pink)",
+     obj:["Cumpleaños","Fiestas y festivales","Tradiciones"],
+     vocab:[
+       {w:"Birthday",es:"Cumpleaños",pho:"/ˈbɜːrθdeɪ/",ex:"Happy birthday!",img:"🎂"},
+       {w:"Party",es:"Fiesta",pho:"/ˈpɑːrti/",ex:"We have a party.",img:"🎉"},
+       {w:"Gift",es:"Regalo",pho:"/ɡɪft/",ex:"I got a gift.",img:"🎁"},
+       {w:"Holiday",es:"Día festivo",pho:"/ˈhɒlədeɪ/",ex:"Today is a holiday.",img:"🎊"},
+       {w:"Festival",es:"Festival",pho:"/ˈfɛstɪvəl/",ex:"The festival is fun.",img:"🎪"},
+       {w:"Celebrate",es:"Celebrar",pho:"/ˈsɛlɪbreɪt/",ex:"We celebrate together.",img:"🥳"}
+     ]},
+    {id:"a2_8",title:"Naturaleza y Medio Ambiente",emoji:"🌳",color:"var(--p1)",
+     obj:["Paisajes","Medio ambiente","Animales y clima"],
+     vocab:[
+       {w:"Mountain",es:"Montaña",pho:"/ˈmaʊntən/",ex:"The mountain is high.",img:"⛰️"},
+       {w:"River",es:"Río",pho:"/ˈrɪvər/",ex:"The river is long.",img:"🏞️"},
+       {w:"Forest",es:"Bosque",pho:"/ˈfɒrɪst/",ex:"The forest is green.",img:"🌲"},
+       {w:"Ocean",es:"Océano",pho:"/ˈoʊʃən/",ex:"The ocean is deep.",img:"🌊"},
+       {w:"Recycle",es:"Reciclar",pho:"/riːˈsaɪkəl/",ex:"We recycle paper.",img:"♻️"},
+       {w:"Pollution",es:"Contaminación",pho:"/pəˈluːʃən/",ex:"Pollution is bad.",img:"🏭"}
+     ]},
+    {id:"a2_9",title:"Describir Personas",emoji:"🙂",color:"var(--purple)",
+     obj:["Personalidad","Apariencia","Emociones"],
+     vocab:[
+       {w:"Tall",es:"Alto",pho:"/tɔːl/",ex:"He is tall.",img:"📏"},
+       {w:"Short",es:"Bajo",pho:"/ʃɔːrt/",ex:"She is short.",img:"📐"},
+       {w:"Kind",es:"Amable",pho:"/kaɪnd/",ex:"She is very kind.",img:"😇"},
+       {w:"Funny",es:"Gracioso",pho:"/ˈfʌni/",ex:"He is funny.",img:"😂"},
+       {w:"Happy",es:"Feliz",pho:"/ˈhæpi/",ex:"I am happy.",img:"😄"},
+       {w:"Sad",es:"Triste",pho:"/sæd/",ex:"She is sad.",img:"😢"}
+     ]},
+    {id:"a2_10",title:"Conversaciones Cotidianas",emoji:"💬",color:"var(--blue)",
+     obj:["Invitaciones","Sugerencias","Disculpas y opiniones"],
+     vocab:[
+       {w:"Invitation",es:"Invitación",pho:"/ˌɪnvɪˈteɪʃən/",ex:"Thanks for the invitation.",img:"✉️"},
+       {w:"Sorry",es:"Lo siento",pho:"/ˈsɒri/",ex:"I am sorry.",img:"🙏"},
+       {w:"Please",es:"Por favor",pho:"/pliːz/",ex:"Help me, please.",img:"🥺"},
+       {w:"Thank you",es:"Gracias",pho:"/θæŋk ju/",ex:"Thank you very much.",img:"🙌"},
+       {w:"Opinion",es:"Opinión",pho:"/əˈpɪnjən/",ex:"In my opinion...",img:"💡"},
+       {w:"Suggest",es:"Sugerir",pho:"/səˈdʒɛst/",ex:"I suggest we go.",img:"🤝"}
+     ]}
+  ]
+};
+
+// diálogos roleplay por lección
+const ROLEPLAY = {
+  a1_1:[["👧 Nina","Hello! My name is Nina. What is your name?"],
+        ["😀 Tú","Hi Nina! My name is Alex."],
+        ["👧 Nina","Nice to meet you, Alex! Where are you from?"],
+        ["😀 Tú","I am from Mexico. Nice to meet you too!"]],
+  a1_4:[["👦 Juan","This is my family. This is my mother."],
+        ["😀 Tú","She is very kind! Who is that?"],
+        ["👦 Juan","That is my brother. He plays soccer."]]
+};
+
+// ============================================================
+//  MOTOR DE AUDIO (Web Speech API)
+// ============================================================
+function speak(text,rate=0.85){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="en-US"; u.rate=rate;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+// ============================================================
+//  UI HELPERS
+// ============================================================
+const $app=document.getElementById("app");
+function updateTop(){
+  document.getElementById("s-streak").textContent=state.streak;
+  document.getElementById("s-gems").textContent=state.gems;
+  document.getElementById("s-xp").textContent=state.xp;
+  document.getElementById("s-hearts").textContent=state.hearts;
+  document.getElementById("s-avatar").textContent=state.avatar;
+}
+function addXP(x){state.xp+=x;state.gems+=Math.floor(x/2);save();}
+
+function confetti(){
+  const colors=["#58cc02","#1cb0f6","#ce82ff","#ffc800","#ff4b4b","#ff86d0"];
+  for(let i=0;i<60;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=colors[i%colors.length];
+    c.style.borderRadius=Math.random()>.5?"50%":"0";
+    c.style.animation=`fall ${2+Math.random()*2}s linear ${Math.random()}s forwards`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4500);
+  }
+}
+
+function modal(html){
+  const o=document.createElement("div");o.className="modal-overlay";
+  o.innerHTML=`<div class="modal">${html}</div>`;
+  o.addEventListener("click",e=>{if(e.target===o)o.remove();});
+  document.body.appendChild(o);
+  return o;
+}
+
+// ============================================================
+//  BADGES / ACHIEVEMENTS
+// ============================================================
+const BADGES=[
+  {id:"first",icon:"🎯",name:"Primera Lección",check:s=>Object.keys(s.completed).length>=1},
+  {id:"five",icon:"🖐️",name:"5 Lecciones",check:s=>Object.keys(s.completed).length>=5},
+  {id:"xp100",icon:"⭐",name:"100 XP",check:s=>s.xp>=100},
+  {id:"xp500",icon:"🌟",name:"500 XP",check:s=>s.xp>=500},
+  {id:"streak3",icon:"🔥",name:"Racha de 3",check:s=>s.streak>=3},
+  {id:"gems50",icon:"💎",name:"50 Gemas",check:s=>s.gems>=50},
+  {id:"a1done",icon:"🥇",name:"Maestro A1",check:s=>CURRICULUM.A1.every(l=>s.completed[l.id])},
+  {id:"perfect",icon:"🏆",name:"Sin Errores",check:s=>Object.values(s.completed).includes(3)}
+];
+function checkBadges(){
+  let newBadge=null;
+  BADGES.forEach(b=>{if(!state.badges[b.id]&&b.check(state)){state.badges[b.id]=true;newBadge=b;}});
+  save();
+  return newBadge;
+}
+
+// ============================================================
+//  SCREENS
+// ============================================================
+function allLessons(){return [...CURRICULUM.A1,...CURRICULUM.A2];}
+function isUnlocked(idx,list){if(idx===0)return true;return !!state.completed[list[idx-1].id];}
+
+// ---------- DASHBOARD ----------
+function renderDash(){
+  const total=allLessons().length;
+  const done=Object.keys(state.completed).length;
+  const pct=Math.round(done/total*100);
+  $app.innerHTML=`
+   <div class="screen">
+    <div class="welcome">
+      <div class="mascot">🐶</div>
+      <div>
+        <h2>¡Hola, ${state.name}!</h2>
+        <p>Guru dice: "¡Sigamos aprendiendo inglés hoy!" 🐾</p>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="card"><div class="big" style="color:var(--p1)">${state.xp}</div><div class="lbl">⭐ XP Total</div></div>
+      <div class="card"><div class="big" style="color:var(--blue)">${state.gems}</div><div class="lbl">💎 Gemas</div></div>
+      <div class="card"><div class="big" style="color:var(--orange)">${state.streak}</div><div class="lbl">🔥 Racha</div></div>
+      <div class="card"><div class="big" style="color:var(--purple)">${done}/${total}</div><div class="lbl">📚 Lecciones</div></div>
+    </div>
+    <div class="card" style="text-align:left">
+      <div style="display:flex;justify-content:space-between;font-weight:700"><span>Progreso general</span><span>${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+    <button class="btn big" style="margin-top:20px" onclick="nav('map')">🗺️ IR AL MAPA DE AVENTURA</button>
+    <div class="section-title">🎁 Recompensa Diaria</div>
+    <div class="card"><p>¡Vuelve cada día para mantener tu racha! 🔥</p>
+      <button class="btn blue" style="margin-top:12px" onclick="claimDaily()">Reclamar +10 💎</button></div>
+   </div>`;
+}
+window.claimDaily=function(){
+  const today=new Date().toDateString();
+  if(state.lastDaily===today){modal(`<div class="mbig">⏳</div><h2>¡Ya reclamaste hoy!</h2><p>Vuelve mañana 🐾</p><button class="btn" onclick="this.closest('.modal-overlay').remove()">Ok</button>`);return;}
+  state.lastDaily=today;state.gems+=10;state.streak++;save();confetti();
+  modal(`<div class="mbig">🎁</div><h2>¡Recompensa!</h2><div class="rewards"><span>💎 +10</span><span>🔥 +1</span></div><button class="btn" onclick="this.closest('.modal-overlay').remove()">¡Genial!</button>`);
+};
+
+// ---------- MAP ----------
+let currentLevel="A1";
+function renderMap(){
+  const list=CURRICULUM[currentLevel];
+  let path=list.map((l,i)=>{
+    const unlocked=isUnlocked(i,list);
+    const stars=state.completed[l.id]||0;
+    const cls=state.completed[l.id]?"done":(unlocked?"":"locked");
+    return `
+     <div class="island">
+      <div class="node-wrap">
+       <div class="node ${cls}" onclick="${unlocked?`openLesson('${l.id}')`:`shakeLock(this)`}" style="${unlocked&&!state.completed[l.id]?`background:${l.color}`:''}">
+         ${state.completed[l.id]?`<span class="stars-mini">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</span>`:''}
+         ${unlocked?l.emoji:'<span class="lock">🔒</span>'}
+       </div>
+       <div class="island-title">${l.title}</div>
+      </div>
+     </div>
+     ${i<list.length-1?'<div class="connector"></div>':''}`;
+  }).join("");
+  $app.innerHTML=`
+   <div class="screen">
+    <div class="map-header"><h1>🗺️ Mapa de Aventura</h1><p>¡Completa cada isla para desbloquear la siguiente!</p></div>
+    <div class="level-tabs">
+      <button class="level-tab ${currentLevel==='A1'?'active':''}" onclick="setLevel('A1')">🌱 Nivel A1</button>
+      <button class="level-tab ${currentLevel==='A2'?'active':''}" onclick="setLevel('A2')">🚀 Nivel A2</button>
+    </div>
+    <div class="island-path">${path}</div>
+   </div>`;
+}
+window.setLevel=l=>{currentLevel=l;renderMap();};
+window.shakeLock=el=>{el.style.animation="none";setTimeout(()=>el.style.animation="shake .4s",10);
+  modal(`<div class="mbig">🔒</div><h2>¡Bloqueado!</h2><p>Completa la lección anterior primero 🦉</p><button class="btn gray" onclick="this.closest('.modal-overlay').remove()">Entendido</button>`);};
+
+// ---------- LESSON HOME ----------
+window.openLesson=function(id){
+  const l=allLessons().find(x=>x.id===id);
+  state.currentLesson=l;
+  $app.innerHTML=`
+   <div class="screen">
+    <button class="back-btn" onclick="nav('map')">← Volver al mapa</button>
+    <div class="intro-hero" style="background:linear-gradient(135deg,${l.color},var(--purple))">
+      <div class="emoji">${l.emoji}</div>
+      <h1>${l.title}</h1>
+      <p>🦉 Profesor Owlbert: "¡Vamos a aprender algo increíble!"</p>
+    </div>
+    <div class="objectives">
+      <h3>🎯 Objetivos de aprendizaje</h3>
+      <ul>${l.obj.map(o=>`<li>✅ ${o}</li>`).join("")}</ul>
+    </div>
+    <div class="section-title">📖 Elige una actividad</div>
+    <div class="act-grid">
+      <div class="act-card" onclick="renderVocab()"><div class="ai">📚</div><div class="an">Vocabulario</div></div>
+      <div class="act-card" onclick="exFlashcards()"><div class="ai">🃏</div><div class="an">Flashcards</div></div>
+      <div class="act-card" onclick="exMultiple()"><div class="ai">✅</div><div class="an">Opción Múltiple</div></div>
+      <div class="act-card" onclick="exMatch()"><div class="ai">🔗</div><div class="an">Emparejar</div></div>
+      <div class="act-card" onclick="exMemory()"><div class="ai">🧠</div><div class="an">Memoria</div></div>
+      <div class="act-card" onclick="exListen()"><div class="ai">🎧</div><div class="an">Escuchar</div></div>
+      <div class="act-card" onclick="exSpeak()"><div class="ai">🎤</div><div class="an">Hablar</div></div>
+      <div class="act-card" onclick="exFill()"><div class="ai">✍️</div><div class="an">Completar</div></div>
+      <div class="act-card" onclick="exBuilder()"><div class="ai">🧩</div><div class="an">Armar Frase</div></div>
+      ${ROLEPLAY[id]?`<div class="act-card" onclick="exRoleplay()"><div class="ai">💬</div><div class="an">Roleplay</div></div>`:''}
+      <div class="act-card" onclick="exQuiz()"><div class="ai">🏁</div><div class="an">Quiz Final</div></div>
+    </div>
+   </div>`;
+};
+
+// ---------- VOCAB SCREEN ----------
+window.renderVocab=function(){
+  const l=state.currentLesson;
+  $app.innerHTML=`
+   <div class="screen">
+    <button class="back-btn" onclick="openLesson('${l.id}')">← Volver</button>
+    <div class="section-title">${l.emoji} Vocabulario: ${l.title}</div>
+    <div class="vocab-grid">
+      ${l.vocab.map((v,i)=>`
+        <div class="vcard">
+          <div class="vemoji">${v.img}</div>
+          <div class="vword">${v.w}</div>
+          <div class="vpho">${v.pho}</div>
+          <div class="ves">🇪🇸 ${v.es}</div>
+          <div class="vex">"${v.ex}"</div>
+          <div class="vbtns">
+            <button class="vbtn" onclick="speak('${v.w}')" title="Escuchar">🔊</button>
+            <button class="vbtn rep" onclick="speak('${v.ex}')" title="Frase">💬</button>
+          </div>
+        </div>`).join("")}
+    </div>
+    <button class="btn big" style="margin-top:20px" onclick="openLesson('${l.id}')">¡Listo para practicar!</button>
+   </div>`;
+};
+
+// ============================================================
+//  ACTIVITIES ENGINE
+// ============================================================
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5);}
+function exWrap(inner){
+  const l=state.currentLesson;
+  $app.innerHTML=`<div class="screen"><button class="back-btn" onclick="openLesson('${l.id}')">← Salir</button><div class="ex-box">${inner}</div></div>`;
+}
+function recordError(word){state.errors[word]=(state.errors[word]||0)+1;save();}
+
+// FLASHCARDS
+window.exFlashcards=function(){
+  const v=state.currentLesson.vocab; let i=0,flip=false;
+  function show(){
+    exWrap(`<div class="ex-q">🃏 Flashcard ${i+1}/${v.length}</div>
+      <div id="fc" style="font-size:${flip?'1.5rem':'4rem'};cursor:pointer;padding:30px;background:#f0f9ff;border-radius:20px;font-weight:800" onclick="window._flip()">
+        ${flip?`${v[i].w}<br><span style="font-size:1rem;color:var(--purple)">${v[i].pho}</span><br><span style="font-size:1.1rem;color:#999">${v[i].es}</span>`:v[i].img}
+      </div>
+      <p style="margin-top:10px;color:#999">${flip?'¡Traducción!':'Toca para voltear 👆'}</p>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn gray" onclick="speak('${v[i].w}')">🔊 Oír</button>
+        <button class="btn" style="flex:1" onclick="window._next()">${i<v.length-1?'Siguiente →':'✅ Terminar'}</button>
+      </div>`);
+  }
+  window._flip=()=>{flip=!flip;if(flip)speak(v[i].w);show();};
+  window._next=()=>{if(i<v.length-1){i++;flip=false;show();}else finish(20,"Flashcards");};
+  show();
+};
+
+// MULTIPLE CHOICE
+window.exMultiple=function(){
+  const v=state.currentLesson.vocab; let i=0,score=0,q=shuffle(v);
+  function show(){
+    const correct=q[i];
+    const opts=shuffle([correct,...shuffle(v.filter(x=>x!==correct)).slice(0,2)]);
+    exWrap(`<div class="ex-q">¿Qué significa <span style="color:var(--blue)">"${correct.w}"</span>? ${correct.img}</div>
+      <button class="btn gray" style="margin-bottom:14px" onclick="speak('${correct.w}')">🔊 Escuchar</button>
+      <div class="ex-opts">${opts.map(o=>`<button class="opt" onclick="window._ans(this,${o===correct})" data-w="${correct.w}">${o.es}</button>`).join("")}</div>
+      <div class="feedback" id="fb"></div>`);
+  }
+  window._ans=(el,ok)=>{
+    document.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+    if(ok){el.classList.add('correct');document.getElementById('fb').textContent="✅ ¡Correcto!";document.getElementById('fb').style.color="var(--p1)";score++;}
+    else{el.classList.add('wrong');recordError(el.dataset.w);document.getElementById('fb').textContent="❌ ¡Inténtalo de nuevo!";document.getElementById('fb').style.color="var(--red)";
+      document.querySelectorAll('.opt').forEach(o=>{if(o.textContent===q[i].es)o.classList.add('correct');});}
+    setTimeout(()=>{if(i<q.length-1){i++;show();}else finish(Math.round(score/q.length*30),"Opción Múltiple",score,q.length);},1200);
+  };
+  show();
+};
+
+// MATCHING
+window.exMatch=function(){
+  const v=shuffle(state.currentLesson.vocab).slice(0,4);
+  let selWord=null,selEs=null,matched=0;
+  exWrap(`<div class="ex-q">🔗 Empareja palabra con significado</div>
+    <div style="display:flex;gap:20px;justify-content:center">
+      <div id="cw" style="flex:1;display:grid;gap:10px">${shuffle(v).map(x=>`<button class="opt mw" data-w="${x.w}" onclick="window._selW(this,'${x.w}')">${x.w}</button>`).join("")}</div>
+      <div id="ce" style="flex:1;display:grid;gap:10px">${shuffle(v).map(x=>`<button class="opt me" data-w="${x.w}" onclick="window._selE(this,'${x.w}')">${x.es}</button>`).join("")}</div>
+    </div><div class="feedback" id="fb"></div>`);
+  window._selW=(el,w)=>{if(el.classList.contains('matched'))return;document.querySelectorAll('.mw').forEach(x=>x.style.borderColor='var(--gray)');el.style.borderColor='var(--blue)';selWord={el,w};check();};
+  window._selE=(el,w)=>{if(el.classList.contains('matched'))return;document.querySelectorAll('.me').forEach(x=>x.style.borderColor='var(--gray)');el.style.borderColor='var(--blue)';selEs={el,w};check();};
+  function check(){
+    if(selWord&&selEs){
+      if(selWord.w===selEs.w){selWord.el.classList.add('matched','correct');selEs.el.classList.add('matched','correct');matched++;
+        if(matched===v.length){document.getElementById('fb').textContent="🎉 ¡Todo emparejado!";setTimeout(()=>finish(25,"Emparejar"),900);}
+      }else{recordError(selWord.w);const a=selWord.el,b=selEs.el;a.classList.add('wrong');b.classList.add('wrong');
+        setTimeout(()=>{a.classList.remove('wrong');b.classList.remove('wrong');a.style.borderColor='var(--gray)';b.style.borderColor='var(--gray)';},700);}
+      selWord=selEs=null;
+    }
+  }
+};
+
+// MEMORY
+window.exMemory=function(){
+  const v=shuffle(state.currentLesson.vocab).slice(0,4);
+  let cards=shuffle([...v.map(x=>({t:'img',v:x.img,k:x.w})),...v.map(x=>({t:'word',v:x.w,k:x.w}))]);
+  let flipped=[],matched=0,lock=false;
+  exWrap(`<div class="ex-q">🧠 Encuentra las parejas</div>
+    <div class="memory-grid">${cards.map((c,i)=>`<div class="mcard" data-i="${i}" onclick="window._flipM(${i})">?</div>`).join("")}</div>
+    <div class="feedback" id="fb"></div>`);
+  window._flipM=(i)=>{
+    if(lock)return;const el=document.querySelectorAll('.mcard')[i];
+    if(el.classList.contains('matched')||el.classList.contains('flipped'))return;
+    el.textContent=cards[i].v;el.classList.add('flipped');
+    if(cards[i].t==='word')speak(cards[i].v);
+    flipped.push({i,el});
+    if(flipped.length===2){lock=true;
+      setTimeout(()=>{
+        if(cards[flipped[0].i].k===cards[flipped[1].i].k){flipped.forEach(f=>f.el.classList.add('matched'));matched++;
+          if(matched===v.length){confetti();setTimeout(()=>finish(30,"Memoria"),600);}
+        }else{flipped.forEach(f=>{f.el.classList.remove('flipped');f.el.textContent='?';});}
+        flipped=[];lock=false;
+      },900);
+    }
+  };
+};
+
+// LISTENING
+window.exListen=function(){
+  const v=state.currentLesson.vocab;let i=0,score=0,q=shuffle(v);
+  function show(){
+    const correct=q[i];
+    const opts=shuffle([correct,...shuffle(v.filter(x=>x!==correct)).slice(0,2)]);
+    exWrap(`<div class="ex-q">🎧 Escucha y elige</div>
+      <button class="btn blue big" style="margin-bottom:16px" onclick="speak('${correct.w}')">🔊 REPRODUCIR SONIDO</button>
+      <div class="ex-opts">${opts.map(o=>`<button class="opt" onclick="window._la(this,${o===correct})">${o.img} ${o.w}</button>`).join("")}</div>
+      <div class="feedback" id="fb"></div>`);
+    setTimeout(()=>speak(correct.w),400);
+  }
+  window._la=(el,ok)=>{document.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+    if(ok){el.classList.add('correct');score++;document.getElementById('fb').textContent="✅ ¡Bien escuchado!";}
+    else{el.classList.add('wrong');recordError(q[i].w);document.getElementById('fb').textContent="❌ Escucha otra vez";}
+    setTimeout(()=>{if(i<q.length-1){i++;show();}else finish(Math.round(score/q.length*30),"Listening",score,q.length);},1200);
+  };
+  show();
+};
+
+// SPEAKING
+window.exSpeak=function(){
+  const v=state.currentLesson.vocab;let i=0,score=0;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  function show(){
+    exWrap(`<div class="ex-q">🎤 Pronuncia esta palabra</div>
+      <div style="font-size:4rem">${v[i].img}</div>
+      <div style="font-size:2rem;font-weight:800;color:var(--blue)">${v[i].w}</div>
+      <div style="color:var(--purple)">${v[i].pho}</div>
+      <button class="btn gray" style="margin:14px 0" onclick="speak('${v[i].w}')">🔊 Escuchar modelo</button>
+      <button class="btn blue big" onclick="window._rec()">🎤 GRABAR MI VOZ</button>
+      <div class="feedback" id="fb">🤖 Beep está listo para escucharte</div>`);
+  }
+  window._rec=()=>{
+    if(!SR){document.getElementById('fb').innerHTML="⚠️ Tu navegador no soporta micrófono.<br>¡Practica en voz alta igual! 🎤";
+      setTimeout(()=>{score++;i<v.length-1?(i++,show()):finish(25,"Speaking");},1500);return;}
+    const r=new SR();r.lang="en-US";
+    document.getElementById('fb').textContent="🎙️ Escuchando...";r.start();
+    r.onresult=e=>{const said=e.results[0][0].transcript.toLowerCase();
+      if(said.includes(v[i].w.toLowerCase())){document.getElementById('fb').textContent="✅ ¡Excelente pronunciación! 🤖👍";score++;}
+      else{document.getElementById('fb').textContent=`🤖 Escuché "${said}". ¡Inténtalo otra vez!`;recordError(v[i].w);}
+      setTimeout(()=>{i<v.length-1?(i++,show()):finish(Math.round(score/v.length*30),"Speaking",score,v.length);},1500);
+    };
+    r.onerror=()=>{document.getElementById('fb').textContent="🎤 No te escuché bien. ¡Sigamos!";setTimeout(()=>{i<v.length-1?(i++,show()):finish(20,"Speaking");},1500);};
+  };
+  show();
+};
+
+// FILL IN THE BLANK
+window.exFill=function(){
+  const v=shuffle(state.currentLesson.vocab).slice(0,4);let i=0,score=0;
+  function show(){
+    const item=v[i];const blank=item.ex.replace(new RegExp(item.w,"i"),"______");
+    const opts=shuffle([item.w,...shuffle(state.currentLesson.vocab.filter(x=>x!==item).map(x=>x.w)).slice(0,2)]);
+    exWrap(`<div class="ex-q">✍️ Completa la frase</div>
+      <div style="font-size:1.3rem;background:#f0f9ff;padding:16px;border-radius:14px">${item.img}<br>"${blank}"</div>
+      <div class="ex-opts" style="margin-top:16px">${opts.map(o=>`<button class="opt" onclick="window._fa(this,'${o}','${item.w}')">${o}</button>`).join("")}</div>
+      <div class="feedback" id="fb"></div>`);
+  }
+  window._fa=(el,chosen,correct)=>{document.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+    if(chosen===correct){el.classList.add('correct');score++;document.getElementById('fb').textContent="✅ ¡Perfecto!";speak(v[i].ex);}
+    else{el.classList.add('wrong');recordError(correct);document.getElementById('fb').textContent=`❌ Era: ${correct}`;}
+    setTimeout(()=>{i<v.length-1?(i++,show()):finish(Math.round(score/v.length*30),"Completar",score,v.length);},1300);
+  };
+  show();
+};
+
+// SENTENCE BUILDER
+window.exBuilder=function(){
+  const v=shuffle(state.currentLesson.vocab).slice(0,3);let i=0,score=0;
+  function show(){
+    const sentence=v[i].ex.replace(/[.!?]/g,'');const words=shuffle(sentence.split(" "));
+    exWrap(`<div class="ex-q">🧩 Ordena la frase</div>
+      <div style="color:#999;margin-bottom:8px">Pista: ${v[i].img} (${v[i].es})</div>
+      <div class="drop-zone" id="dz"></div>
+      <div id="pool" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+        ${words.map((w,k)=>`<button class="chip" onclick="window._pick(this,'${w}')">${w}</button>`).join("")}
+      </div>
+      <div class="feedback" id="fb"></div>
+      <button class="btn" style="margin-top:14px" onclick="window._checkB('${sentence}')">✅ Comprobar</button>`);
+  }
+  window._pick=(el,w)=>{const dz=document.getElementById('dz');const c=document.createElement('button');
+    c.className='chip';c.textContent=w;c.onclick=()=>{c.remove();el.style.display='inline-block';};dz.appendChild(c);el.style.display='none';};
+  window._checkB=(correct)=>{const built=[...document.querySelectorAll('#dz .chip')].map(c=>c.textContent).join(" ");
+    const fb=document.getElementById('fb');
+    if(built.toLowerCase().trim()===correct.toLowerCase().trim()){fb.textContent="✅ ¡Frase correcta!";fb.style.color="var(--p1)";speak(correct);score++;
+      setTimeout(()=>{i<v.length-1?(i++,show()):finish(30,"Sentence Builder",score,v.length);},1300);}
+    else{fb.textContent="❌ Revisa el orden 🦉";fb.style.color="var(--red)";recordError(v[i].w);}
+  };
+  show();
+};
+
+// ROLEPLAY
+window.exRoleplay=function(){
+  const d=ROLEPLAY[state.currentLesson.id];let i=0;
+  function show(){
+    exWrap(`<div class="ex-q">💬 Roleplay</div>
+      <div style="text-align:left">${d.slice(0,i+1).map(line=>`
+        <div style="background:#f0f9ff;padding:12px;border-radius:14px;margin:8px 0">
+          <b>${line[0]}:</b> ${line[1]}
+          <button class="vbtn" style="width:32px;height:32px;font-size:.9rem;float:right" onclick="speak('${line[1].replace(/'/g,"")}')">🔊</button>
+        </div>`).join("")}</div>
+      <button class="btn big" style="margin-top:16px" onclick="${i<d.length-1?'window._nextLine()':'finish(25,\"Roleplay\")'}">${i<d.length-1?'Continuar →':'✅ Terminar'}</button>`);
+    speak(d[i][1].replace(/'/g,""));
+  }
+  window._nextLine=()=>{i++;show();};
+  show();
+};
+
+// QUIZ FINAL (mixto)
+window.exQuiz=function(){
+  const v=state.currentLesson.vocab;let i=0,score=0;const q=shuffle(v);
+  function show(){
+    const c=q[i];const mode=i%2;
+    const opts=shuffle([c,...shuffle(v.filter(x=>x!==c)).slice(0,3)]);
+    exWrap(`<div class="ex-q">🏁 Quiz ${i+1}/${q.length}</div>
+      ${mode?`<div style="font-size:3rem">${c.img}</div><p>¿Cómo se escribe?</p>`:`<button class="btn blue" onclick="speak('${c.w}')">🔊 Escucha</button><p style="margin-top:8px">Elige la palabra</p>`}
+      <div class="ex-opts" style="margin-top:12px">${opts.map(o=>`<button class="opt" onclick="window._qa(this,${o===c})">${o.w}</button>`).join("")}</div>
+      <div class="feedback" id="fb"></div>`);
+    if(!mode)setTimeout(()=>speak(c.w),300);
+  }
+  window._qa=(el,ok)=>{document.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+    if(ok){el.classList.add('correct');score++;}else{el.classList.add('wrong');recordError(q[i].w);}
+    setTimeout(()=>{i<q.length-1?(i++,show()):finishLesson(score,q.length);},900);
+  };
+  show();
+};
+
+// ============================================================
+//  FINISH / REWARDS + IA ADAPTATIVA
+// ============================================================
+function finish(xp,activity,score,total){
+  addXP(xp);confetti();
+  const scoreTxt=(score!==undefined)?`<p>Aciertos: ${score}/${total}</p>`:'';
+  const b=checkBadges();
+  modal(`<div class="mbig">🎉</div><h2>¡${activity} completado!</h2>${scoreTxt}
+    <div class="rewards"><span>⭐ +${xp}</span><span>💎 +${Math.floor(xp/2)}</span></div>
+    ${b?`<div style="background:#fff9e0;padding:10px;border-radius:14px;margin:10px 0">🏆 ¡Nueva insignia! ${b.icon} ${b.name}</div>`:''}
+    <button class="btn" onclick="this.closest('.modal-overlay').remove();openLesson('${state.currentLesson.id}')">Continuar</button>`);
+}
+
+function finishLesson(score,total){
+  const stars=score===total?3:(score>=total*0.7?2:1);
+  const prev=state.completed[state.currentLesson.id]||0;
+  if(stars>prev)state.completed[state.currentLesson.id]=stars;
+  const xp=score*10;addXP(xp);confetti();
+  const b=checkBadges();
+  // IA adaptativa: detectar palabras difíciles
+  const hard=Object.entries(state.errors).filter(([w,c])=>c>=2).map(([w])=>w);
+  const refuerzo=hard.length?`<div style="background:#ffe8e8;padding:12px;border-radius:14px;margin:10px 0;font-size:.85rem">🤖 Beep detectó palabras difíciles:<br><b>${hard.slice(0,4).join(", ")}</b><br>¡Practicaremos más estas! 💪</div>`:'';
+  modal(`<div class="mbig">${stars===3?'🏆':'🌟'}</div><h2>¡Lección completada!</h2>
+    <div style="font-size:2rem">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+    <p>Aciertos: ${score}/${total}</p>
+    <div class="rewards"><span>⭐ +${xp}</span><span>💎 +${Math.floor(xp/2)}</span></div>
+    ${b?`<div style="background:#fff9e0;padding:10px;border-radius:14px;margin:10px 0">🏆 ¡Insignia! ${b.icon} ${b.name}</div>`:''}
+    ${refuerzo}
+    <button class="btn" onclick="this.closest('.modal-overlay').remove();nav('map')">🗺️ Volver al mapa</button>`);
+}
+
+// ---------- ACHIEVEMENTS ----------
+function renderAchievements(){
+  $app.innerHTML=`<div class="screen">
+    <div class="section-title">🏆 Insignias y Logros</div>
+    <div class="badge-grid">
+      ${BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="bi">${b.icon}</div><div class="bn">${b.name}</div></div>`).join("")}
+    </div>
+    <div class="section-title">📊 Palabras a reforzar (🤖 Beep)</div>
+    <div class="card">${Object.keys(state.errors).length?
+      Object.entries(state.errors).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([w,c])=>`<span class="chip" style="display:inline-block;margin:4px">${w} (${c})</span>`).join(""):
+      '<p>¡Aún no hay errores registrados! Sigue practicando 🌟</p>'}
+    </div>
+   </div>`;
+}
+
+// ---------- PROFILE ----------
+function renderProfile(){
+  const avatars=["🦸","🦸‍♀️","🧑‍🚀","🧝","🥷","🧚","🦄","🐉"];
+  $app.innerHTML=`<div class="screen">
+    <div class="section-title">👤 Mi Perfil</div>
+    <div class="card">
+      <div style="font-size:4rem">${state.avatar}</div>
+      <input id="nm" value="${state.name}" style="text-align:center;font-size:1.2rem;font-weight:800;border:2px solid var(--gray);border-radius:12px;padding:8px;margin:10px" onchange="state.name=this.value;save()">
+      <p>Nivel ${state.level} · ${state.xp} XP</p>
+      <div class="section-title" style="font-size:1rem">Elige tu avatar</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+        ${avatars.map(a=>`<button style="font-size:2rem;background:${a===state.avatar?'#eaf7ff':'#fff'};border:2px solid ${a===state.avatar?'var(--blue)':'var(--gray)'};border-radius:14px;padding:8px" onclick="state.avatar='${a}';save();renderProfile()">${a}</button>`).join("")}
+      </div>
+    </div>
+    <div class="section-title">👨‍👩‍👧 Panel de Padres/Maestros</div>
+    <div class="card" style="text-align:left">
+      <p>📚 Lecciones completadas: <b>${Object.keys(state.completed).length}/${allLessons().length}</b></p>
+      <p>⭐ XP total: <b>${state.xp}</b></p>
+      <p>🔥 Racha actual: <b>${state.streak} días</b></p>
+      <p>🎯 Estrellas totales: <b>${Object.values(state.completed).reduce((a,b)=>a+b,0)}</b></p>
+      <p>⚠️ Palabras difíciles: <b>${Object.keys(state.errors).length}</b></p>
+      <button class="btn gray" style="margin-top:12px" onclick="if(confirm('¿Reiniciar todo el progreso?')){localStorage.removeItem('eq_state');location.reload();}">🔄 Reiniciar progreso</button>
+    </div>
+   </div>`;
+}
+
+// ---------- NAV ----------
+function nav(where){
+  document.querySelectorAll('.navb').forEach(b=>b.classList.toggle('active',b.dataset.nav===where));
+  if(where==='dash')renderDash();
+  else if(where==='map')renderMap();
+  else if(where==='achievements')renderAchievements();
+  else if(where==='profile')renderProfile();
+  window.scrollTo(0,0);
+}
+window.nav=nav;
+document.querySelectorAll('.navb').forEach(b=>b.onclick=()=>nav(b.dataset.nav));
+
+// shake animation
+const st=document.createElement('style');
+st.textContent="@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}";
+document.head.appendChild(st);
+
+// ---------- INIT ----------
+updateTop();
+// racha diaria automática
+const today=new Date().toDateString();
+if(state.lastVisit && state.lastVisit!==today){
+  const diff=(new Date(today)-new Date(state.lastVisit))/86400000;
+  if(diff>1)state.streak=1;
+}
+state.lastVisit=today;save();
+renderDash();
+</script>
+</body>
+</html>
